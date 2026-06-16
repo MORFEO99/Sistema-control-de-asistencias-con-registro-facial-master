@@ -1,0 +1,124 @@
+/* ---------------------------------------------------
+   Dashboard Premium Stylesheet
+   ---------------------------------------------------
+   - Font: Inter (Google Fonts)
+   - Background: subtle diagonal gradient
+   - Cards: rounded corners, soft shadow, hover lift
+   - Sidebar: light background, active link highlight
+   - Responsive adjustments for mobile
+*/
+
+/* Import Inter font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* Global reset and settings */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #f0f4ff 0%, #e8efff 100%);
+    color: #333333;
+    overflow-x: hidden;
+}
+
+/* Sidebar styling */
+.sidebar {
+    background: #ffffff;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.08);
+    min-height: 100vh;
+    padding-top: 1rem;
+}
+
+.sidebar .nav-link {
+    color: #555555;
+    font-weight: 500;
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.5rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sidebar .nav-link.active {
+    background: #e9ecef;
+    color: #212529;
+    font-weight: 600;
+}
+
+.sidebar .nav-link:hover {
+    background: #f1f5ff;
+    color: #212529;
+}
+
+/* Main content area */
+main {
+    padding: 2rem 1.5rem;
+}
+
+h2, .card-title {
+    font-weight: 600;
+    color: #212529;
+}
+
+/* Card component */
+.card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    background: #ffffff;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.card-body {
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.display-4 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-top: 0.5rem;
+    color: #0d6efd; /* Bootstrap primary color */
+}
+
+/* Link overlay for cards */
+.stretched-link {
+    position: relative;
+    z-index: 1;
+}
+
+/* Responsive adjustments */
+@media (max-width: 767.98px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: -250px;
+        width: 250px;
+        transition: left 0.3s ease;
+        z-index: 1050;
+    }
+    .sidebar.show {
+        left: 0;
+    }
+    main {
+        margin-left: 0;
+        padding: 1rem;
+    }
+}
+
+/* Utility classes */
+.text-primary {
+    color: #0d6efd !important;
+}
+
+.mt-4 { margin-top: 1.5rem !important; }
+.mb-4 { margin-bottom: 1.5rem !important; }
+.g-4 > * { padding: 0.5rem; }

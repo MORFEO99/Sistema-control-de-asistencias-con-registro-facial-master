@@ -1,0 +1,168 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard Académico - Universidad Salesiana{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        usalesiana: {
+                            blue: '#1e3a8a', // Azul institucional fuerte
+                            light: '#3b82f6', // Azul claro
+                            gray: '#f3f4f6', // Gris claro fondo
+                            text: '#1f2937', // Texto principal
+                            orange: '#f97316', // Naranja para alertas
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- React Icons (Using FontAwesome as SVG via CDN for plain HTML) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        
+        /* Glassmorphism utils */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="overflow-hidden h-screen w-screen flex bg-slate-50">
+
+    <!-- Sidebar Izquierdo -->
+    <aside class="w-64 bg-[#0f172a] text-slate-300 flex flex-col transition-all duration-300 relative z-20 shadow-2xl h-full flex-shrink-0">
+        <!-- Logo y Branding -->
+        <div class="h-20 flex items-center px-6 border-b border-slate-700/50">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center p-1 shadow-lg">
+                    <img src="{% static 'logoSalesiana.png' %}" alt="Logo" class="w-full h-full object-contain" onerror="this.src='https://ui-avatars.com/api/?name=US&background=fff&color=1e3a8a'">
+                </div>
+                <div>
+                    <h1 class="text-xs font-bold text-white leading-tight uppercase tracking-wide">Universidad<br>Salesiana</h1>
+                    <p class="text-[10px] text-blue-400">de Bolivia</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navegación -->
+        <nav class="flex-1 overflow-y-auto py-6 px-3 space-y-1 custom-scrollbar">
+            <!-- Item: Dashboard -->
+            <a href="{% url 'docente:perfil' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition-colors group text-sm font-medium">
+                <i class="fa-solid fa-chart-pie text-slate-400 group-hover:text-blue-400 w-5 text-center transition-colors"></i>
+                <span>Dashboard</span>
+            </a>
+            
+            <!-- Item: Asistencia (Activo) -->
+            <a href="javascript:void(0)" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-600 text-white shadow-md shadow-blue-900/20 group text-sm font-semibold">
+                <i class="fa-solid fa-camera w-5 text-center"></i>
+                <span>Asistencia</span>
+            </a>
+            
+            <!-- Item: Materias -->
+            <a href="{% url 'docente:asignacion' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition-colors group text-sm font-medium">
+                <i class="fa-solid fa-book text-slate-400 group-hover:text-blue-400 w-5 text-center transition-colors"></i>
+                <span>Materias</span>
+            </a>
+            
+            <!-- Item: Reportes -->
+            <a href="{% if docente and docente.codDocente %}{% url 'reporteAsistencia:reporteDiario_docente' docente.codDocente %}{% else %}#{% endif %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition-colors group text-sm font-medium mt-4">
+                <i class="fa-solid fa-file-lines text-slate-400 group-hover:text-blue-400 w-5 text-center transition-colors"></i>
+                <span>Reportes</span>
+            </a>
+            
+            <!-- Item: Historial -->
+            <a href="{% if docente and docente.codDocente %}{% url 'reporteAsistencia:reporteGlobal_docente' docente.codDocente %}{% else %}#{% endif %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition-colors group text-sm font-medium">
+                <i class="fa-solid fa-clock-rotate-left text-slate-400 group-hover:text-blue-400 w-5 text-center transition-colors"></i>
+                <span>Historial</span>
+            </a>
+        </nav>
+
+        <!-- Perfil Usuario y Cerrar Sesión -->
+        <div class="p-4 border-t border-slate-700/50 bg-slate-800/30">
+            <div class="flex items-center gap-3 px-2 py-2 mb-3">
+                <div class="relative">
+                    <img src="https://ui-avatars.com/api/?name={{ docente.nombre|default:'Docente' }}&background=e0e7ff&color=1e3a8a" alt="Docente" class="w-10 h-10 rounded-xl object-cover shadow-sm">
+                    <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-green-500 border-2 border-[#0f172a] rounded-full"></div>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-white truncate">{{ docente.nombre|default:"Ing. Juan Pérez" }}</p>
+                    <p class="text-xs text-slate-400 truncate">Docente</p>
+                </div>
+            </div>
+            <a href="{% url 'index' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-red-500/10 text-slate-400 hover:text-red-400 transition-colors group text-sm font-medium w-full">
+                <i class="fa-solid fa-arrow-right-from-bracket group-hover:-translate-x-1 transition-transform"></i>
+                <span>Cerrar sesión</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 flex flex-col h-full relative overflow-hidden bg-slate-50">
+        {% block content %}
+        <!-- Aquí va el dashboard -->
+        {% endblock %}
+    </main>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

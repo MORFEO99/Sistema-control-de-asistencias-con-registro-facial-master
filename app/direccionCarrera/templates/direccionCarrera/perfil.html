@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Administrativo{% endblock %}
+{% block sidebar %}
+  {% include "direccionCarrera/navBar.html" %}
+{% endblock %}
+
+{% block content %}
+<!-- Top Header -->
+<div class="flex justify-between items-center mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">Dashboard Administrativo</h1>
+        <p class="text-gray-500 text-sm mt-1">Visión general y gestión del sistema</p>
+    </div>
+</div>
+
+<!-- Tarjetas KPI Globales -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+    <!-- Card 1 -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex items-center hover:shadow-md transition-shadow border-l-4 border-l-blue-500">
+        <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+            <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+        </div>
+        <div>
+            <p class="text-sm font-medium text-gray-500">Total Estudiantes</p>
+            <h3 class="text-2xl font-bold text-gray-800">1,245</h3>
+        </div>
+    </div>
+    
+    <!-- Card 2 -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex items-center hover:shadow-md transition-shadow border-l-4 border-l-green-500">
+        <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+            <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+        </div>
+        <div>
+            <p class="text-sm font-medium text-gray-500">Total Docentes</p>
+            <h3 class="text-2xl font-bold text-gray-800">84</h3>
+        </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex items-center hover:shadow-md transition-shadow border-l-4 border-l-yellow-500">
+        <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
+            <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </div>
+        <div>
+            <p class="text-sm font-medium text-gray-500">Asistencias Hoy</p>
+            <h3 class="text-2xl font-bold text-gray-800">856</h3>
+        </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex items-center hover:shadow-md transition-shadow border-l-4 border-l-purple-500">
+        <div class="p-3 rounded-full bg-purple-100 text-purple-600 mr-4">
+            <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+        </div>
+        <div>
+            <p class="text-sm font-medium text-gray-500">Materias Activas</p>
+            <h3 class="text-2xl font-bold text-gray-800">112</h3>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <!-- Información Perfil Admin -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="h-24 bg-slate-800 relative">
+                <div class="absolute top-3 right-3 px-2.5 py-1 bg-yellow-500/20 border border-yellow-500/50 text-yellow-500 text-xs font-bold rounded-lg tracking-wider">ADMIN</div>
+            </div>
+            <div class="px-6 pb-6 flex flex-col items-center relative text-center">
+                <div class="w-24 h-24 bg-white rounded-full p-1 absolute -top-12 shadow-md">
+                    <div class="w-full h-full bg-gradient-to-tr from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-inner">
+                        {{ direccionCarrera.nombre.0|default:'A' }}{{ direccionCarrera.apellido.0|default:'D' }}
+                    </div>
+                </div>
+                
+                <div class="mt-14 w-full">
+                    <h3 class="text-xl font-bold text-slate-800">{{ direccionCarrera.nombre }} {{ direccionCarrera.apellido }}</h3>
+                    <p class="text-slate-500 text-sm font-medium mt-1">Dirección de Carrera: {{ direccionCarrera.carrera.nombre }}</p>
+                </div>
+                
+                <div class="w-full mt-6 pt-6 border-t border-slate-100 grid grid-cols-2 gap-4 text-left">
+                    <div class="bg-slate-50 p-3 rounded-xl">
+                        <p class="text-xs text-slate-400 font-medium mb-1">ID</p>
+                        <p class="text-sm font-semibold text-slate-700">{{ direccionCarrera.codDireccionCarrera }}</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl">
+                        <p class="text-xs text-slate-400 font-medium mb-1">Usuario</p>
+                        <p class="text-sm font-semibold text-slate-700">{{ direccionCarrera.usuario.codUsuario }}</p>
+                    </div>
+                </div>
+                
+                <div class="w-full mt-6">
+                    <a href="{% url 'cambiar_password' %}" class="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-white border-2 border-yellow-100 text-yellow-600 hover:bg-yellow-50 hover:border-yellow-200 font-semibold rounded-xl transition-all shadow-sm text-sm">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                        </svg>
+                        Cambiar Contraseña
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enlaces Rápidos y Monitoreo -->
+    <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Gestión Principal</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <a href="{% url 'direccionCarrera:gestion_estudiantes' %}" class="group p-5 rounded-xl border border-gray-200 hover:border-blue-500 hover:shadow-md transition-all flex items-center justify-between bg-gradient-to-r from-white to-blue-50">
+                    <div class="flex items-center">
+                        <div class="h-12 w-12 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center mr-4">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-800">Estudiantes</p>
+                            <p class="text-xs text-gray-500">Añadir, editar o eliminar</p>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="{% url 'direccionCarrera:gestion_docentes' %}" class="group p-5 rounded-xl border border-gray-200 hover:border-green-500 hover:shadow-md transition-all flex items-center justify-between bg-gradient-to-r from-white to-green-50">
+                    <div class="flex items-center">
+                        <div class="h-12 w-12 rounded-lg bg-green-100 text-green-600 flex items-center justify-center mr-4">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-800">Docentes</p>
+                            <p class="text-xs text-gray-500">Gestión de personal docente</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-gray-800">Actividad Reciente del Sistema</h3>
+                <span class="text-xs text-gray-500">Últimas 24 horas</span>
+            </div>
+            
+            <!-- Timeline de auditoria mock -->
+            <div class="flow-root">
+                <ul class="-mb-8">
+                    <li>
+                        <div class="relative pb-8">
+                            <span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
+                            <div class="relative flex space-x-3">
+                                <div>
+                                    <span class="h-8 w-8 rounded-full bg-green-500 flex items-center justify-center ring-8 ring-white">
+                                        <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </span>
+                                </div>
+                                <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                    <div>
+                                        <p class="text-sm text-gray-500">Reporte mensual <a href="#" class="font-medium text-gray-900">generado exitosamente</a></p>
+                                    </div>
+                                    <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                        <time datetime="2020-09-20">Hace 1h</time>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="relative pb-8">
+                            <div class="relative flex space-x-3">
+                                <div>
+                                    <span class="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center ring-8 ring-white">
+                                        <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                                        </svg>
+                                    </span>
+                                </div>
+                                <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                    <div>
+                                        <p class="text-sm text-gray-500">Nuevo estudiante registrado por <a href="#" class="font-medium text-gray-900">Admin</a></p>
+                                    </div>
+                                    <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                        <time datetime="2020-09-20">Hace 3h</time>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

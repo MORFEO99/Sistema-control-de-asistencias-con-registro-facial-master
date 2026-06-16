@@ -1,0 +1,836 @@
+{% extends "base_moderna.html" %}
+{% load static %}
+
+{% block title %}Registro de Asistencia - Universidad Salesiana{% endblock %}
+
+{% block content %}
+<!-- Top Header / Info Section -->
+<header class="h-20 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-8 flex-shrink-0 z-10 shadow-sm">
+    <div class="flex items-center gap-4">
+        <div>
+            <h1 class="text-xl font-bold text-slate-800 tracking-tight">Registro de Asistencia</h1>
+            <p class="text-xs font-medium text-slate-500">Materia • Semestre Actual</p>
+        </div>
+    </div>
+    <div class="flex items-center gap-4">
+        <button onclick="showToast('info', 'Centro de Ayuda', 'Asegúrese de tener buena iluminación para la cámara.')" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium transition-colors">
+            <i class="fa-regular fa-circle-question"></i> Ayuda
+        </button>
+        <button onclick="toggleFullScreen()" class="w-9 h-9 flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors">
+            <i class="fa-solid fa-expand"></i>
+        </button>
+    </div>
+</header>
+
+<!-- Main Dashboard Container -->
+<div class="flex-1 overflow-y-auto p-4 lg:p-6 custom-scrollbar">
+    <div class="max-w-7xl mx-auto w-full">
+    
+    <!-- Info Cards Row -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+        <!-- Info Materia -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div>
+                <p class="text-xs text-slate-500 font-medium mb-0.5">Materia</p>
+                <p class="text-sm font-bold text-slate-800">{{ asignacion.materia.nombre|default:"Base de Datos II" }}</p>
+            </div>
+        </div>
+        
+        <!-- Info Docente -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                <i class="fa-regular fa-user"></i>
+            </div>
+            <div>
+                <p class="text-xs text-slate-500 font-medium mb-0.5">Docente</p>
+                <p class="text-sm font-bold text-slate-800">{{ docente.nombre|default:"Ing. Juan Pérez" }}</p>
+            </div>
+        </div>
+
+        <!-- Info Fecha -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                <i class="fa-regular fa-calendar"></i>
+            </div>
+            <div>
+                <p class="text-xs text-slate-500 font-medium mb-0.5">Fecha</p>
+                <p class="text-sm font-bold text-slate-800" id="fecha-actual">Cargando...</p>
+            </div>
+        </div>
+
+        <!-- Info Hora Inicio -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                <i class="fa-regular fa-clock"></i>
+            </div>
+            <div>
+                <p class="text-xs text-slate-500 font-medium mb-0.5">Hora de inicio</p>
+                <p class="text-sm font-bold text-slate-800">08:00 a. m.</p>
+            </div>
+        </div>
+
+        <!-- Info Cámara Status -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-video"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2 mb-0.5">
+                    <span class="relative flex h-2.5 w-2.5">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                    </span>
+                    <p class="text-sm font-bold text-green-600">Cámara Activa</p>
+                </div>
+                <p class="text-xs text-slate-500 font-medium">Reconociendo rostros...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="flex flex-col lg:flex-row gap-6">
+        
+        <!-- Columna Izquierda: Cámara y Actividad -->
+        <div class="w-full lg:w-[45%] flex flex-col gap-6">
+            
+            <!-- Contenedor de la Cámara -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        Cámara en tiempo real
+                    </h2>
+                    <span class="px-2.5 py-1 bg-green-50 text-green-700 text-[10px] font-bold uppercase tracking-wider rounded-md flex items-center gap-1.5">
+                        <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div> En vivo
+                    </span>
+                </div>
+                
+                <!-- Video Display -->
+                <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900 shadow-inner group">
+                    <video id="video" autoplay playsinline class="w-full h-full object-cover"></video>
+                    
+                    <!-- Overlay Escáner Animado -->
+                    <div class="absolute inset-0 pointer-events-none flex items-center justify-center z-10" id="scanner-overlay">
+                        <div class="w-4/5 h-4/5 relative transition-all duration-300">
+                            <!-- Esquinas -->
+                            <div class="absolute top-0 left-0 w-10 h-10 border-t-4 border-l-4 border-green-400 rounded-tl-2xl shadow-[0_0_10px_rgba(74,222,128,0.5)] transition-colors duration-300 scanner-corner"></div>
+                            <div class="absolute top-0 right-0 w-10 h-10 border-t-4 border-r-4 border-green-400 rounded-tr-2xl shadow-[0_0_10px_rgba(74,222,128,0.5)] transition-colors duration-300 scanner-corner"></div>
+                            <div class="absolute bottom-0 left-0 w-10 h-10 border-b-4 border-l-4 border-green-400 rounded-bl-2xl shadow-[0_0_10px_rgba(74,222,128,0.5)] transition-colors duration-300 scanner-corner"></div>
+                            <div class="absolute bottom-0 right-0 w-10 h-10 border-b-4 border-r-4 border-green-400 rounded-br-2xl shadow-[0_0_10px_rgba(74,222,128,0.5)] transition-colors duration-300 scanner-corner"></div>
+                            
+                            <!-- Línea de Escaneo -->
+                            <div class="w-full h-0.5 bg-gradient-to-r from-transparent via-green-400 to-transparent shadow-[0_0_10px_2px_rgba(74,222,128,0.6)] absolute animate-scan scanner-line"></div>
+                        </div>
+                    </div>
+
+                    <!-- FPS y Controles flotantes sobre video -->
+                    <div class="absolute bottom-3 left-3 bg-black/50 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded-lg flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-green-400"></div> FPS: <span id="fps-counter">24</span>
+                    </div>
+                    <div class="absolute bottom-3 right-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button class="w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm text-white flex items-center justify-center hover:bg-black/70">
+                            <i class="fa-solid fa-camera"></i>
+                        </button>
+                        <button onclick="toggleAutoScan()" class="w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm text-white flex items-center justify-center hover:bg-black/70" id="btn-toggle-scan">
+                            <i class="fa-solid fa-pause" id="icon-toggle-scan"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actividad en tiempo real -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex-1 flex flex-col min-h-[250px]">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-slate-800">Actividad en tiempo real</h2>
+                    <a href="#" class="text-xs text-blue-600 hover:underline font-medium">Ver historial completo ></a>
+                </div>
+                
+                <div class="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-3" id="actividad-container">
+                    <!-- Logs se insertan aquí -->
+                    <div class="flex items-center gap-3 text-sm animate-fade-in text-slate-600 bg-slate-50 p-2 rounded-lg" id="empty-actividad">
+                        <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs"><i class="fa-solid fa-info"></i></div>
+                        <span class="font-medium w-16 text-slate-400" id="inicio-hora">00:00</span>
+                        <span class="flex-1">Sistema iniciado correctamente</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Columna Derecha: Tarjetas Estadísticas y Tabla -->
+        <div class="w-full lg:w-[55%] flex flex-col gap-6">
+            
+            <!-- Stats Row -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Presentes -->
+                <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+                    <div class="flex items-center gap-2 text-emerald-600 mb-1">
+                        <i class="fa-solid fa-user-check"></i>
+                        <span class="text-xs font-bold uppercase">Presentes</span>
+                    </div>
+                    <div class="flex items-end justify-between">
+                        <span class="text-3xl font-black text-emerald-700" id="count-presentes">0</span>
+                        <span class="text-xs font-bold text-emerald-600 mb-1" id="pct-presentes">0%</span>
+                    </div>
+                </div>
+                
+                <!-- Retrasos -->
+                <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100">
+                    <div class="flex items-center gap-2 text-amber-600 mb-1">
+                        <i class="fa-regular fa-clock"></i>
+                        <span class="text-xs font-bold uppercase">Retrasos</span>
+                    </div>
+                    <div class="flex items-end justify-between">
+                        <span class="text-3xl font-black text-amber-700" id="count-retrasos">0</span>
+                        <span class="text-xs font-bold text-amber-600 mb-1" id="pct-retrasos">0%</span>
+                    </div>
+                </div>
+
+                <!-- Ausentes -->
+                <div class="bg-rose-50 rounded-2xl p-4 border border-rose-100">
+                    <div class="flex items-center gap-2 text-rose-600 mb-1">
+                        <i class="fa-solid fa-user-xmark"></i>
+                        <span class="text-xs font-bold uppercase">Ausentes</span>
+                    </div>
+                    <div class="flex items-end justify-between">
+                        <span class="text-3xl font-black text-rose-700" id="count-ausentes">{{ estudiantes_lista|length }}</span>
+                        <span class="text-xs font-bold text-rose-600 mb-1" id="pct-ausentes">100%</span>
+                    </div>
+                </div>
+
+                <!-- Total -->
+                <div class="bg-blue-50 rounded-2xl p-4 border border-blue-100">
+                    <div class="flex items-center gap-2 text-blue-600 mb-1">
+                        <i class="fa-solid fa-users"></i>
+                        <span class="text-xs font-bold uppercase">Total</span>
+                    </div>
+                    <div class="flex items-end justify-between">
+                        <span class="text-3xl font-black text-blue-700" id="count-total">{{ estudiantes_lista|length }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Lista de Estudiantes -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 flex-1 flex flex-col overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex items-center justify-between flex-wrap gap-4">
+                    <h2 class="text-base font-bold text-slate-800">Lista de estudiantes</h2>
+                    
+                    <div class="flex items-center gap-3">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="buscador-estudiantes" placeholder="Buscar estudiante..." class="pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white w-48 lg:w-64 transition-all">
+                        </div>
+                        <button class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-100 text-sm font-medium flex items-center gap-2">
+                            <i class="fa-solid fa-filter text-xs"></i> Filtros
+                        </button>
+                        <button class="w-9 h-9 flex items-center justify-center bg-slate-50 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-100">
+                            <i class="fa-solid fa-bars text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="flex-1 overflow-auto custom-scrollbar">
+                    <table class="w-full text-left text-sm whitespace-nowrap">
+                        <thead class="bg-slate-50 text-slate-500 font-semibold text-xs sticky top-0 z-10 shadow-sm">
+                            <tr>
+                                <th class="px-5 py-3 rounded-tl-lg">Nº</th>
+                                <th class="px-5 py-3">Estudiante</th>
+                                <th class="px-5 py-3 text-center">Estado</th>
+                                <th class="px-5 py-3">Hora de entrada</th>
+                                <th class="px-5 py-3">Retraso</th>
+                                <th class="px-5 py-3">Observación</th>
+                                <th class="px-5 py-3 text-center rounded-tr-lg">Foto</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-600" id="tabla-estudiantes">
+                            {% if estudiantes_lista %}
+                                {% for estudiante in estudiantes_lista %}
+                                <tr class="hover:bg-slate-50/80 transition-colors student-row" id="row-est-{{ estudiante.id }}" data-nombre="{{ estudiante.nombre|lower }} {{ estudiante.apellido|lower }}">
+                                    <td class="px-5 py-3.5">{{ forloop.counter }}</td>
+                                    <td class="px-5 py-3.5 font-medium text-slate-800">{{ estudiante.nombre }} {{ estudiante.apellido }}</td>
+                                    <td class="px-5 py-3.5 text-center" id="estado-est-{{ estudiante.id }}">
+                                        <!-- Estado Ausente por defecto -->
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700 w-[70px] justify-center border border-rose-200">Ausente</span>
+                                    </td>
+                                    <td class="px-5 py-3.5 text-slate-500" id="hora-est-{{ estudiante.id }}">-</td>
+                                    <td class="px-5 py-3.5 text-slate-500" id="retraso-est-{{ estudiante.id }}">-</td>
+                                    <td class="px-5 py-3.5 text-slate-500" id="obs-est-{{ estudiante.id }}">-</td>
+                                    <td class="px-5 py-3.5 text-center">
+                                        <img src="https://ui-avatars.com/api/?name={{ estudiante.nombre|urlencode }}+{{ estudiante.apellido|urlencode }}&background=f1f5f9&color=64748b" alt="Foto" class="w-8 h-8 rounded-full inline-block object-cover border border-slate-200">
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="px-5 py-8 text-center text-slate-400">
+                                        <div class="flex flex-col items-center">
+                                            <i class="fa-solid fa-users-slash text-3xl mb-2 text-slate-300"></i>
+                                            <p>No hay estudiantes en esta asignación.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Barra de acciones inferior -->
+    <div class="mt-6 flex flex-wrap items-center justify-between bg-white rounded-2xl p-4 shadow-sm border border-slate-100 gap-4">
+        <button onclick="abrirModalAsistencia()" class="px-5 py-2.5 bg-white border-2 border-blue-100 text-blue-700 hover:bg-blue-50 hover:border-blue-200 font-semibold rounded-xl transition-colors flex items-center gap-2 text-sm shadow-sm">
+            <i class="fa-solid fa-user-pen"></i> Marcar asistencia manual
+        </button>
+        
+        <div class="flex flex-wrap items-center gap-3">
+            <button onclick="location.reload()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-all shadow-[0_4px_12px_rgba(37,99,235,0.2)] hover:shadow-[0_6px_16px_rgba(37,99,235,0.3)] hover:-translate-y-0.5 flex items-center gap-2 text-sm">
+                <i class="fa-solid fa-rotate"></i> Actualizar asistencia
+            </button>
+            
+            <button onclick="abrirModalConfig()" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold rounded-xl transition-colors flex items-center gap-2 text-sm shadow-sm">
+                <i class="fa-solid fa-gear"></i> Configuración
+            </button>
+            
+            <a href="{% if docente and docente.codDocente %}{% url 'reporteAsistencia:reporteGlobal_docente' docente.codDocente %}{% else %}#{% endif %}" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold rounded-xl transition-colors flex items-center gap-2 text-sm shadow-sm">
+                <i class="fa-solid fa-file-pdf text-red-500"></i> Generar reporte
+            </a>
+            
+            <a href="{% url 'index' %}" class="px-5 py-2.5 bg-rose-50 border-2 border-rose-100 text-rose-700 hover:bg-rose-100 font-semibold rounded-xl transition-colors flex items-center gap-2 text-sm ml-2">
+                <i class="fa-regular fa-circle-stop"></i> Finalizar sesión
+            </a>
+        </div>
+    </div>
+    </div>
+
+</div>
+
+<!-- Modal Asistencia Manual -->
+<div id="modal-asistencia" class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="cerrarModalAsistencia()"></div>
+    
+    <!-- Contenido Modal -->
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg relative z-10 transform scale-95 opacity-0 transition-all duration-300" id="modal-asistencia-content">
+        <div class="flex items-center justify-between p-6 border-b border-slate-100">
+            <h3 class="text-xl font-bold text-slate-800">Registrar Asistencia Manual</h3>
+            <button onclick="cerrarModalAsistencia()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        
+        <div class="p-6 space-y-5">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Buscar estudiante</label>
+                <select class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all" id="modal-estudiante">
+                    <option value="">Seleccione un estudiante...</option>
+                    {% for estudiante in estudiantes_lista %}
+                        <option value="{{ estudiante.id }}">{{ estudiante.nombre }} {{ estudiante.apellido }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Estado</label>
+                <div class="grid grid-cols-4 gap-2">
+                    <button class="modal-estado-btn px-2 py-2 rounded-lg border-2 border-slate-200 text-slate-600 font-medium text-xs hover:border-emerald-500 hover:text-emerald-600 transition-colors" data-estado="presente" onclick="seleccionarEstadoModal(this)">Presente</button>
+                    <button class="modal-estado-btn px-2 py-2 rounded-lg border-2 border-slate-200 text-slate-600 font-medium text-xs hover:border-amber-500 hover:text-amber-600 transition-colors" data-estado="retraso" onclick="seleccionarEstadoModal(this)">Retraso</button>
+                    <button class="modal-estado-btn px-2 py-2 rounded-lg border-2 border-slate-200 text-slate-600 font-medium text-xs hover:border-blue-500 hover:text-blue-600 transition-colors" data-estado="justificado" onclick="seleccionarEstadoModal(this)">Justificado</button>
+                    <button class="modal-estado-btn px-2 py-2 rounded-lg border-2 border-slate-200 text-slate-600 font-medium text-xs hover:border-rose-500 hover:text-rose-600 transition-colors" data-estado="ausente" onclick="seleccionarEstadoModal(this)">Ausente</button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Hora de ingreso</label>
+                    <input type="time" id="modal-hora" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Minutos de retraso</label>
+                    <input type="number" id="modal-retraso" placeholder="Ej. 10" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Observación (Opcional)</label>
+                <textarea id="modal-obs" rows="2" placeholder="Motivo de la justificación o detalle..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all resize-none"></textarea>
+            </div>
+        </div>
+        
+        <div class="p-6 border-t border-slate-100 flex justify-end gap-3 bg-slate-50/50 rounded-b-3xl">
+            <button onclick="cerrarModalAsistencia()" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold rounded-xl transition-colors">Cancelar</button>
+            <button onclick="guardarAsistenciaManual()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors shadow-md shadow-blue-600/20">Guardar Cambios</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Configuración Horarios -->
+<div id="modal-config" class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="cerrarModalConfig()"></div>
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md relative z-10 transform scale-95 opacity-0 transition-all duration-300" id="modal-config-content">
+        <div class="flex items-center justify-between p-6 border-b border-slate-100">
+            <h3 class="text-xl font-bold text-slate-800">Reglas de Asistencia</h3>
+            <button onclick="cerrarModalConfig()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        
+        <div class="p-6 space-y-5">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Hora de inicio de clase</label>
+                <input type="time" value="08:00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Minutos de tolerancia (Presente)</label>
+                <div class="flex items-center gap-3">
+                    <input type="range" min="0" max="30" value="15" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" oninput="document.getElementById('val-tol').innerText = this.value + ' min'">
+                    <span id="val-tol" class="font-bold text-slate-700 w-12 text-right">15 min</span>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Hora máxima (Retraso)</label>
+                <input type="time" value="08:30" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div class="bg-blue-50 rounded-xl p-4 border border-blue-100 text-xs text-blue-800 font-medium">
+                <i class="fa-solid fa-circle-info mr-1"></i> Resumen de reglas:
+                <ul class="mt-2 space-y-1 ml-4 list-disc">
+                    <li>08:00 a 08:15 = <span class="font-bold text-emerald-600">Presente</span></li>
+                    <li>08:16 a 08:30 = <span class="font-bold text-amber-600">Retraso</span></li>
+                    <li>Después de 08:30 = <span class="font-bold text-rose-600">Ausente</span></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="p-6 border-t border-slate-100 flex justify-end gap-3 bg-slate-50/50 rounded-b-3xl">
+            <button onclick="cerrarModalConfig()" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold rounded-xl transition-colors">Cancelar</button>
+            <button onclick="cerrarModalConfig()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors shadow-md shadow-blue-600/20">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Notificación Toast Container -->
+<div id="toast-container" class="fixed top-24 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+<!-- Formularios Ocultos -->
+<form id="form" method="POST" style="display: none">
+    {% csrf_token %}
+    <input type="hidden" name="imagen" id="imagen_input" />
+</form>
+<canvas id="canvas" class="hidden"></canvas>
+
+<style>
+    @keyframes scan {
+        0% { top: 10%; }
+        50% { top: 90%; }
+        100% { top: 10%; }
+    }
+    .animate-scan {
+        animation: scan 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    
+    @keyframes slideInRight {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes fadeOut {
+        from { opacity: 1; }
+        to { opacity: 0; }
+    }
+    .toast-enter {
+        animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .toast-exit {
+        animation: fadeOut 0.3s ease-in forwards;
+    }
+</style>
+
+<script>
+    // Configuración Inicial de Fecha y Hora
+    function updateClock() {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        let dateStr = now.toLocaleDateString('es-ES', options);
+        dateStr = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+        document.getElementById('fecha-actual').innerText = dateStr;
+        
+        let hora = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second:'2-digit' });
+        // update header clock if needed, we'll keep it simple
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+    
+    document.getElementById('inicio-hora').innerText = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+
+    // Lógica de Cámara Web
+    const video = document.getElementById("video");
+    let isAutoScanning = true;
+    let autoScanInterval = null;
+    let isCapturing = false;
+    let fps = 0;
+    
+    // Simulate FPS
+    setInterval(() => {
+        document.getElementById('fps-counter').innerText = Math.floor(Math.random() * (30 - 20 + 1)) + 20;
+    }, 1000);
+
+    function toggleAutoScan() {
+        isAutoScanning = !isAutoScanning;
+        const icon = document.getElementById("icon-toggle-scan");
+        const scannerLine = document.querySelector(".scanner-line");
+        const corners = document.querySelectorAll(".scanner-corner");
+        
+        if (isAutoScanning) {
+            icon.classList.remove("fa-play");
+            icon.classList.add("fa-pause");
+            scannerLine.style.display = "block";
+            corners.forEach(c => {
+                c.classList.remove("border-slate-400");
+                c.classList.add("border-green-400");
+            });
+            startAutoScan();
+            showToast("info", "Escaneo automático activado");
+        } else {
+            icon.classList.remove("fa-pause");
+            icon.classList.add("fa-play");
+            scannerLine.style.display = "none";
+            corners.forEach(c => {
+                c.classList.remove("border-green-400");
+                c.classList.add("border-slate-400");
+            });
+            stopAutoScan();
+            showToast("warning", "Escaneo automático pausado");
+        }
+    }
+
+    function startAutoScan() {
+        if (!autoScanInterval) {
+            autoScanInterval = setInterval(() => {
+                if (!isCapturing) capturar(true);
+            }, 3000); // Cada 3 segundos para no saturar
+        }
+    }
+
+    function stopAutoScan() {
+        if (autoScanInterval) {
+            clearInterval(autoScanInterval);
+            autoScanInterval = null;
+        }
+    }
+
+    // Inicializar cámara
+    if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 1280, height: 720 } })
+          .then((stream) => {
+            video.srcObject = stream;
+            video.addEventListener('playing', () => {
+                if (isAutoScanning) startAutoScan();
+            });
+          })
+          .catch((err) => {
+            showToast("error", "Error al acceder a la cámara. Verifique los permisos.");
+            console.error(err);
+          });
+    } else {
+        showToast("error", "Su navegador no soporta el acceso a la cámara.");
+    }
+
+    // Funciones de Lógica de UI (Estadísticas y Tabla)
+    let stats = {
+        total: parseInt(document.getElementById('count-total').innerText) || 0,
+        presentes: 0,
+        retrasos: 0,
+        ausentes: parseInt(document.getElementById('count-total').innerText) || 0,
+        justificados: 0
+    };
+
+    function updateStats() {
+        document.getElementById('count-presentes').innerText = stats.presentes;
+        document.getElementById('count-retrasos').innerText = stats.retrasos;
+        document.getElementById('count-ausentes').innerText = stats.ausentes;
+        
+        let tot = stats.total > 0 ? stats.total : 1;
+        document.getElementById('pct-presentes').innerText = Math.round((stats.presentes / tot) * 100) + "%";
+        document.getElementById('pct-retrasos').innerText = Math.round((stats.retrasos / tot) * 100) + "%";
+        document.getElementById('pct-ausentes').innerText = Math.round((stats.ausentes / tot) * 100) + "%";
+    }
+
+    function addActivityLog(time, text, type) {
+        const container = document.getElementById("actividad-container");
+        document.getElementById("empty-actividad").style.display = "none";
+        
+        let iconHtml = "";
+        let colorClass = "";
+        
+        switch(type) {
+            case 'presente':
+                iconHtml = `<div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs"><i class="fa-solid fa-check"></i></div>`;
+                colorClass = "text-emerald-700 bg-emerald-50";
+                break;
+            case 'retraso':
+                iconHtml = `<div class="w-6 h-6 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xs"><i class="fa-solid fa-clock"></i></div>`;
+                colorClass = "text-amber-700 bg-amber-50";
+                break;
+            case 'manual':
+                iconHtml = `<div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs"><i class="fa-solid fa-pen"></i></div>`;
+                colorClass = "text-blue-700 bg-blue-50";
+                break;
+            case 'error':
+                iconHtml = `<div class="w-6 h-6 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></div>`;
+                colorClass = "text-rose-700 bg-rose-50";
+                break;
+        }
+
+        const el = document.createElement("div");
+        el.className = `flex items-center gap-3 text-sm animate-fade-in text-slate-600 p-2 rounded-lg border border-transparent hover:bg-slate-50 transition-colors`;
+        el.innerHTML = `
+            ${iconHtml}
+            <span class="font-medium w-16 text-slate-400">${time}</span>
+            <span class="flex-1">${text}</span>
+            ${type !== 'manual' && type !== 'error' ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${colorClass}">${type}</span>` : ''}
+        `;
+        container.insertBefore(el, container.firstChild);
+    }
+
+    function showToast(type, title, message = "") {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        
+        let icon = "", bg = "", border = "", text = "";
+        
+        if (type === "success") {
+            icon = `<i class="fa-solid fa-circle-check text-emerald-500 text-xl"></i>`;
+            bg = "bg-white"; border = "border-emerald-100 border-l-4 border-l-emerald-500"; text = "text-emerald-800";
+        } else if (type === "warning") {
+            icon = `<i class="fa-solid fa-triangle-exclamation text-amber-500 text-xl"></i>`;
+            bg = "bg-white"; border = "border-amber-100 border-l-4 border-l-amber-500"; text = "text-amber-800";
+        } else if (type === "error") {
+            icon = `<i class="fa-solid fa-circle-xmark text-rose-500 text-xl"></i>`;
+            bg = "bg-white"; border = "border-rose-100 border-l-4 border-l-rose-500"; text = "text-rose-800";
+        } else {
+            icon = `<i class="fa-solid fa-circle-info text-blue-500 text-xl"></i>`;
+            bg = "bg-white"; border = "border-blue-100 border-l-4 border-l-blue-500"; text = "text-blue-800";
+        }
+
+        toast.className = `flex items-start gap-3 p-4 rounded-xl shadow-lg border ${border} ${bg} toast-enter w-72 pointer-events-auto`;
+        toast.innerHTML = `
+            ${icon}
+            <div class="flex-1">
+                <h4 class="text-sm font-bold ${text}">${title}</h4>
+                ${message ? `<p class="text-xs text-slate-500 mt-0.5">${message}</p>` : ''}
+            </div>
+            <button class="text-slate-400 hover:text-slate-600" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
+        `;
+        
+        container.appendChild(toast);
+        
+        setTimeout(() => {
+            if(toast.parentElement) {
+                toast.classList.remove("toast-enter");
+                toast.classList.add("toast-exit");
+                setTimeout(() => toast.remove(), 300);
+            }
+        }, 4000);
+    }
+
+    function updateStudentRow(id, estado, hora, retraso = "-", obs = "-") {
+        const estadoCell = document.getElementById(`estado-est-${id}`);
+        const row = document.getElementById(`row-est-${id}`);
+        if (!estadoCell) return false;
+        
+        // Determinar si ya estaba marcado para no alterar stats incorrectamente (simplificado)
+        const textAnterior = estadoCell.innerText.toLowerCase();
+        
+        let badgeHtml = "";
+        if (estado === "presente") {
+            badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-700 w-[70px] justify-center border border-emerald-200">Presente</span>`;
+            if(textAnterior === "ausente") { stats.ausentes--; stats.presentes++; }
+        } else if (estado === "retraso") {
+            badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-700 w-[70px] justify-center border border-amber-200">Retraso</span>`;
+            if(textAnterior === "ausente") { stats.ausentes--; stats.retrasos++; }
+            else if(textAnterior === "presente") { stats.presentes--; stats.retrasos++; }
+        } else if (estado === "justificado") {
+            badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-blue-100 text-blue-700 w-[70px] justify-center border border-blue-200">Justificado</span>`;
+            if(textAnterior === "ausente") { stats.ausentes--; stats.justificados++; }
+        } else {
+            badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700 w-[70px] justify-center border border-rose-200">Ausente</span>`;
+        }
+        
+        estadoCell.innerHTML = badgeHtml;
+        document.getElementById(`hora-est-${id}`).innerText = hora;
+        document.getElementById(`retraso-est-${id}`).innerText = retraso;
+        if(obs !== "-") document.getElementById(`obs-est-${id}`).innerText = obs;
+        
+        // Highlight row momentarily
+        row.classList.add("bg-blue-50/50");
+        setTimeout(() => row.classList.remove("bg-blue-50/50"), 2000);
+        
+        updateStats();
+        return true;
+    }
+
+    // Captura y Envío de Imagen
+    function capturar(isAuto = false) {
+        if (isCapturing) return;
+        isCapturing = true;
+
+        const canvas = document.getElementById("canvas");
+        const context = canvas.getContext("2d");
+
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const dataURL = canvas.toDataURL("image/jpeg", 0.7);
+        document.getElementById("imagen_input").value = dataURL;
+
+        // Efecto visual de escaneo detectando
+        if(isAuto) {
+            const corners = document.querySelectorAll(".scanner-corner");
+            corners.forEach(c => {
+                c.classList.remove("border-green-400");
+                c.classList.add("border-blue-500", "scale-110");
+            });
+            setTimeout(() => {
+                corners.forEach(c => {
+                    c.classList.remove("border-blue-500", "scale-110");
+                    c.classList.add("border-green-400");
+                });
+            }, 300);
+        }
+
+        const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        fetch(window.location.href, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'X-CSRFToken': csrf, 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ imagen: dataURL })
+        })
+        .then(r => r.json())
+        .then(data => {
+            isCapturing = false;
+
+            if (data.estudiantes && data.estudiantes.length > 0) {
+                data.estudiantes.forEach(est => {
+                    // Determinar si es retraso según hora (Lógica frontend simple para demostración, backend envía hora_registro)
+                    let h = parseInt(data.hora_registro.split(":")[0]);
+                    let m = parseInt(data.hora_registro.split(":")[1]);
+                    
+                    let estado = "presente";
+                    let retraso = "-";
+                    // Ejemplo reglas: > 8:15 es retraso
+                    if (h > 8 || (h === 8 && m > 15)) {
+                        estado = "retraso";
+                        retraso = ((h - 8)*60 + m - 0) + " min"; // cálculo simplificado
+                    }
+
+                    const actualizado = updateStudentRow(est.id, estado, data.hora_registro, retraso);
+                    if (actualizado) {
+                        showToast("success", "Rostro Reconocido", `${est.nombre} marcado como ${estado}`);
+                        addActivityLog(data.hora_registro, `${est.nombre} reconocido.`, estado);
+                    }
+                });
+            } else {
+                if (!isAuto) showToast("error", "Rostro no reconocido", "Intente acercarse a la cámara.");
+            }
+        })
+        .catch(err => {
+            isCapturing = false;
+            console.error('Error:', err);
+        });
+    }
+
+    // Buscador
+    document.getElementById("buscador-estudiantes").addEventListener("input", function(e) {
+        const term = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll(".student-row");
+        rows.forEach(row => {
+            const nombre = row.getAttribute("data-nombre");
+            if (nombre.includes(term)) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    });
+
+    // Modales
+    let selectedEstadoModal = "presente";
+
+    function abrirModalAsistencia() {
+        const m = document.getElementById("modal-asistencia");
+        const c = document.getElementById("modal-asistencia-content");
+        document.getElementById("modal-hora").value = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        m.classList.remove("pointer-events-none", "opacity-0");
+        c.classList.remove("scale-95", "opacity-0");
+    }
+    
+    function cerrarModalAsistencia() {
+        const m = document.getElementById("modal-asistencia");
+        const c = document.getElementById("modal-asistencia-content");
+        c.classList.add("scale-95", "opacity-0");
+        setTimeout(() => m.classList.add("pointer-events-none", "opacity-0"), 300);
+    }
+
+    function seleccionarEstadoModal(btn) {
+        document.querySelectorAll(".modal-estado-btn").forEach(b => {
+            b.classList.remove("border-emerald-500", "text-emerald-600", "border-amber-500", "text-amber-600", "border-blue-500", "text-blue-600", "border-rose-500", "text-rose-600", "bg-slate-50");
+        });
+        
+        selectedEstadoModal = btn.getAttribute("data-estado");
+        
+        if(selectedEstadoModal === 'presente') btn.classList.add("border-emerald-500", "text-emerald-600", "bg-emerald-50/50");
+        if(selectedEstadoModal === 'retraso') btn.classList.add("border-amber-500", "text-amber-600", "bg-amber-50/50");
+        if(selectedEstadoModal === 'justificado') btn.classList.add("border-blue-500", "text-blue-600", "bg-blue-50/50");
+        if(selectedEstadoModal === 'ausente') btn.classList.add("border-rose-500", "text-rose-600", "bg-rose-50/50");
+    }
+
+    function guardarAsistenciaManual() {
+        const select = document.getElementById("modal-estudiante");
+        const id = select.value;
+        if(!id) {
+            alert("Seleccione un estudiante");
+            return;
+        }
+        
+        const nombre = select.options[select.selectedIndex].text;
+        const hora = document.getElementById("modal-hora").value;
+        let retraso = document.getElementById("modal-retraso").value;
+        retraso = retraso ? retraso + " min" : "-";
+        const obs = document.getElementById("modal-obs").value || "-";
+        
+        updateStudentRow(id, selectedEstadoModal, hora, retraso, obs);
+        addActivityLog(hora, `${nombre} registrado manualmente.`, "manual");
+        showToast("success", "Registro Manual", `Guardado exitosamente para ${nombre}`);
+        
+        cerrarModalAsistencia();
+    }
+
+    function abrirModalConfig() {
+        const m = document.getElementById("modal-config");
+        const c = document.getElementById("modal-config-content");
+        m.classList.remove("pointer-events-none", "opacity-0");
+        c.classList.remove("scale-95", "opacity-0");
+    }
+    
+    function cerrarModalConfig() {
+        const m = document.getElementById("modal-config");
+        const c = document.getElementById("modal-config-content");
+        c.classList.add("scale-95", "opacity-0");
+        setTimeout(() => m.classList.add("pointer-events-none", "opacity-0"), 300);
+    }
+    
+    function toggleFullScreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+    }
+</script>
+{% endblock %}

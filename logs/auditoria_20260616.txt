@@ -1,0 +1,4 @@
+[2026-06-16 01:26:08] INFO - Inicio de sesión exitoso: docente desde IP 127.0.0.1
+[2026-06-16 01:33:29] INFO - Inicio de sesión exitoso: docente desde IP 127.0.0.1
+[2026-06-16 01:35:52] INFO - Inicio de sesión exitoso: secretario desde IP 127.0.0.1
+[2026-06-16 01:37:09] INFO - Inicio de sesión exitoso: secretario desde IP 127.0.0.1

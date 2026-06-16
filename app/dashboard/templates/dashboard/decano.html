@@ -1,0 +1,42 @@
+<!-- decano.html -->
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Dashboard Decano{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-4">Panel de Decano</h2>
+  <div class="row g-4">
+    <!-- Example card: Total aulas -->
+    <div class="col-md-4">
+      <div class="card shadow-sm rounded-3">
+        <div class="card-body text-center">
+          <h5 class="card-title">Aulas</h5>
+          <p class="display-4" id="total-aulas">0</p>
+        </div>
+      </div>
+    </div>
+    <!-- Example card: Asistencias registradas -->
+    <div class="col-md-4">
+      <div class="card shadow-sm rounded-3">
+        <div class="card-body text-center">
+          <h5 class="card-title">Asistencias</h5>
+          <p class="display-4" id="total-asistencias">0</p>
+        </div>
+      </div>
+    </div>
+    <!-- Example card: Notificaciones recientes -->
+    <div class="col-md-4">
+      <div class="card shadow-sm rounded-3">
+        <div class="card-body">
+          <h5 class="card-title">Últimas Notificaciones</h5>
+          <ul class="list-group list-group-flush" id="notificaciones-list">
+            <li class="list-group-item">Sin notificaciones</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
